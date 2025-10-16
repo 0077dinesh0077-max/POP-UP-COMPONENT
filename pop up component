@@ -1,0 +1,81 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+// Product class
+class Product {
+    String name, price, shortDesc, fullDesc, imagePath;
+
+    public Product(String name, String price, String shortDesc, String fullDesc, String imagePath) {
+        this.name = name;
+        this.price = price;
+        this.shortDesc = shortDesc;
+        this.fullDesc = fullDesc;
+        this.imagePath = imagePath;
+    }
+}
+
+public class ProductPopupDemo {
+
+    public static void main(String[] args) {
+        // Sample products
+        Product[] products = {
+            new Product("Notebook", "₹150", "A5 ruled", "100 pages, hardcover, durable notebook.", "notebook.jpg"),
+            new Product("Pen", "₹20", "Blue ink", "Smooth writing pen, refillable ink.", "pen.jpg")
+        };
+
+        // Main frame
+        JFrame frame = new JFrame("KL University Online Store");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 300);
+        frame.setLayout(new GridLayout(products.length, 1, 10, 10));
+
+        // Display product list
+        for (Product p : products) {
+            JButton productButton = new JButton("<html>" + p.name + "<br>" + p.price + "<br>" + p.shortDesc + "</html>");
+            productButton.setFocusPainted(false);
+
+            // When button is clicked, show popup
+            productButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    JDialog popup = new JDialog(frame, p.name, true);
+                    popup.setSize(300, 400);
+                    popup.setLayout(new BorderLayout());
+
+                    // Image (placeholder if file not found)
+                    ImageIcon imageIcon = new ImageIcon(p.imagePath);
+                    JLabel imageLabel = new JLabel();
+                    if (imageIcon.getIconWidth() > 0) {
+                        imageLabel.setIcon(imageIcon);
+                    } else {
+                        imageLabel.setText("[Image not available]");
+                        imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+                    }
+                    popup.add(imageLabel, BorderLayout.NORTH);
+
+                    // Product details
+                    JTextArea details = new JTextArea(p.fullDesc + "\nPrice: " + p.price);
+                    details.setWrapStyleWord(true);
+                    details.setLineWrap(true);
+                    details.setEditable(false);
+                    details.setMargin(new Insets(10,10,10,10));
+                    popup.add(details, BorderLayout.CENTER);
+
+                    // Close button
+                    JButton closeBtn = new JButton("Close");
+                    closeBtn.addActionListener(ev -> popup.dispose());
+                    popup.add(closeBtn, BorderLayout.SOUTH);
+
+                    popup.setLocationRelativeTo(frame);
+                    popup.setVisible(true);
+                }
+            });
+
+            frame.add(productButton);
+        }
+
+        frame.setVisible(true);
+    }
+}
